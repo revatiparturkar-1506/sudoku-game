@@ -13,11 +13,15 @@
   input:nth-child(9n+3), input:nth-child(9n+6) { margin-right: 5px; }
   input:nth-child(n+19):nth-child(-n+27),
   input:nth-child(n+46):nth-child(-n+54) { margin-bottom: 5px; }
+  body { align-content: center; gap: 16px; }
+button { padding: 10px 28px; border: 0; border-radius: 8px;
+         background: #f59e0b; font-size: 16px; font-weight: bold; }
 </style>
 </head>
 <body>
   <!-- WHAT IS ON THE PAGE -->
   <div id="board"></div>
+  <button id="check">Check</button>
 
 <script>
   // WHAT IT DOES
@@ -36,6 +40,18 @@
     }
     board.appendChild(cell);                      // put it on the board
   }
+  const solution =
+  "534678912672195348198342567" +
+  "859761423426853791713924856" +
+  "961537284287419635345286179";
+
+document.getElementById("check").onclick = () => {
+  for (let i = 0; i < 81; i++) {
+    const cell = board.children[i];
+    const wrong = cell.value !== "" && cell.value !== solution[i];
+    cell.style.background = wrong ? "#fca5a5" : "";
+  }
+};
 </script>
 </body>
 </html>
