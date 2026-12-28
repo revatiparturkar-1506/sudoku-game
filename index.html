@@ -22,6 +22,7 @@ button { padding: 10px 28px; border: 0; border-radius: 8px;
   <!-- WHAT IS ON THE PAGE -->
   <div id="board"></div>
   <button id="check">Check</button>
+  <button id="solve">Solve</button>
 
 <script>
   // WHAT IT DOES
@@ -51,6 +52,36 @@ document.getElementById("check").onclick = () => {
     const wrong = cell.value !== "" && cell.value !== solution[i];
     cell.style.background = wrong ? "#fca5a5" : "";
   }
+};
+function valid(g, i, d) {
+  const r = Math.floor(i / 9), c = i % 9;
+  for (let k = 0; k < 9; k++) {
+    const box = (r - r % 3 + Math.floor(k / 3)) * 9 + c - c % 3 + k % 3;
+    if (g[r * 9 + k] === d || g[k * 9 + c] === d || g[box] === d) return false;
+  }
+  return true;
+}
+
+function solve(g) {
+  const i = g.indexOf(".");          // find an empty cell
+  if (i === -1) return true;         // none left, solved
+  for (const d of "123456789") {
+    if (valid(g, i, d)) {
+      g[i] = d;                      // try a digit
+      if (solve(g)) return true;
+      g[i] = ".";                    // undo it (backtrack)
+    }
+  }
+  return false;
+}
+
+document.getElementById("solve").onclick = () => {
+  const g = puzzle.split("");
+  solve(g);
+  g.forEach((d, i) => {
+    board.children[i].value = d;
+    board.children[i].style.background = "";
+  });
 };
 </script>
 </body>
