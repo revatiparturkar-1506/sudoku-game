@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html>
+<head>
+<style>
+  /* HOW IT LOOKS */
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center;
+         background: linear-gradient(135deg, #1e1b4b, #0f766e); }
+  #board { display: grid; grid-template-columns: repeat(9, 36px); gap: 2px;
+           padding: 8px; background: #0f172a; border-radius: 12px; }
+  input { width: 36px; height: 36px; padding: 0; border: 0; border-radius: 4px;
+          text-align: center; font-size: 18px; background: white; color: #2563eb; }
+  input:disabled { background: #cbd5e1; color: #0f172a; font-weight: bold; }
+  input:nth-child(9n+3), input:nth-child(9n+6) { margin-right: 5px; }
+  input:nth-child(n+19):nth-child(-n+27),
+  input:nth-child(n+46):nth-child(-n+54) { margin-bottom: 5px; }
+</style>
+</head>
+<body>
+  <!-- WHAT IS ON THE PAGE -->
+  <div id="board"></div>
+
+<script>
+  // WHAT IT DOES
+  // 81 characters, one per cell. A dot means empty.
+  const puzzle =
+    "53..7....6..195....98....6.8...6...34..8.3..1" +
+    "7...2...6.6....28....419..5....8..79";
+  const board = document.getElementById("board");
+
+  for (let i = 0; i < 81; i++) {
+    const cell = document.createElement("input"); // make a box
+    cell.maxLength = 1;                           // one digit only
+    if (puzzle[i] !== ".") {
+      cell.value = puzzle[i];                     // show the clue
+      cell.disabled = true;                       // lock it
+    }
+    board.appendChild(cell);                      // put it on the board
+  }
+</script>
+</body>
+</html>
