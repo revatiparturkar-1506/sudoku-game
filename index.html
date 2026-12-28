@@ -1,88 +1,272 @@
 <!DOCTYPE html>
 <html>
 <head>
-<style>
-  /* HOW IT LOOKS */
-  body { margin: 0; min-height: 100vh; display: grid; place-items: center;
-         background: linear-gradient(135deg, #1e1b4b, #0f766e); }
-  #board { display: grid; grid-template-columns: repeat(9, 36px); gap: 2px;
-           padding: 8px; background: #0f172a; border-radius: 12px; }
-  input { width: 36px; height: 36px; padding: 0; border: 0; border-radius: 4px;
-          text-align: center; font-size: 18px; background: white; color: #2563eb; }
-  input:disabled { background: #cbd5e1; color: #0f172a; font-weight: bold; }
-  input:nth-child(9n+3), input:nth-child(9n+6) { margin-right: 5px; }
-  input:nth-child(n+19):nth-child(-n+27),
-  input:nth-child(n+46):nth-child(-n+54) { margin-bottom: 5px; }
-  body { align-content: center; gap: 16px; }
-button { padding: 10px 28px; border: 0; border-radius: 8px;
-         background: #f59e0b; font-size: 16px; font-weight: bold; }
-</style>
+  <title>Sudoku Game</title>
+
+  <style>
+    /* HOW IT LOOKS */
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      align-content: center;
+      gap: 16px;
+      background: linear-gradient(135deg, #1e1b4b, #0f766e);
+    }
+
+    #board {
+      display: grid;
+      grid-template-columns: repeat(9, 36px);
+      gap: 2px;
+      padding: 8px;
+      background: #0f172a;
+      border-radius: 12px;
+    }
+
+    input {
+      width: 36px;
+      height: 36px;
+      padding: 0;
+      border: 0;
+      border-radius: 4px;
+      text-align: center;
+      font-size: 18px;
+      background: white;
+      color: #2563eb;
+    }
+
+    input:disabled {
+      background: #cbd5e1;
+      color: #0f172a;
+      font-weight: bold;
+    }
+
+    input:nth-child(9n+3),
+    input:nth-child(9n+6) {
+      margin-right: 5px;
+    }
+
+    input:nth-child(n+19):nth-child(-n+27),
+    input:nth-child(n+46):nth-child(-n+54) {
+      margin-bottom: 5px;
+    }
+
+    button {
+      padding: 10px 28px;
+      border: 0;
+      border-radius: 8px;
+      background: #f59e0b;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    #time {
+      color: white;
+      font: bold 22px monospace;
+    }
+
+    #message {
+      color: white;
+      font-size: 16px;
+    }
+
+  </style>
 </head>
+
 <body>
+
   <!-- WHAT IS ON THE PAGE -->
+
+  <div id="time">0:00</div>
+
   <div id="board"></div>
+
   <button id="check">Check</button>
+
   <button id="solve">Solve</button>
 
-<script>
-  // WHAT IT DOES
-  // 81 characters, one per cell. A dot means empty.
-  const puzzle =
-    "53..7....6..195....98....6.8...6...34..8.3..1" +
-    "7...2...6.6....28....419..5....8..79";
-  const board = document.getElementById("board");
+  <p id="message"></p>
 
-  for (let i = 0; i < 81; i++) {
-    const cell = document.createElement("input"); // make a box
-    cell.maxLength = 1;                           // one digit only
-    if (puzzle[i] !== ".") {
-      cell.value = puzzle[i];                     // show the clue
-      cell.disabled = true;                       // lock it
+
+  <script>
+
+    // WHAT IT DOES
+
+    // STEP 1: Sudoku puzzle
+    // 81 characters, one per cell. A dot means empty.
+
+    const puzzle =
+      "53..7....6..195....98....6.8...6...34..8.3..1" +
+      "7...2...6.6....28....419..5....8..79";
+
+    const board = document.getElementById("board");
+
+
+    // STEP 2: Create 81 cells
+
+    for (let i = 0; i < 81; i++) {
+
+      const cell = document.createElement("input");
+
+      cell.maxLength = 1;
+      cell.inputMode = "numeric";
+
+      cell.addEventListener("input", () => {
+        cell.value = cell.value.replace(/[^1-9]/g, "");
+        cell.style.background = "white";
+      });
+
+      if (puzzle[i] !== ".") {
+        cell.value = puzzle[i];
+        cell.disabled = true;
+      }
+
+      board.appendChild(cell);
     }
-    board.appendChild(cell);                      // put it on the board
-  }
-  const solution =
-  "534678912672195348198342567" +
-  "859761423426853791713924856" +
-  "961537284287419635345286179";
+
+
+    // STEP 3: Sudoku solution
+
+    const solution =
+      "534678912672195348198342567" +
+      "859761423426853791713924856" +
+      "961537284287419635345286179";
+
+
 
 document.getElementById("check").onclick = () => {
-  for (let i = 0; i < 81; i++) {
-    const cell = board.children[i];
-    const wrong = cell.value !== "" && cell.value !== solution[i];
-    cell.style.background = wrong ? "#fca5a5" : "";
-  }
-};
-function valid(g, i, d) {
-  const r = Math.floor(i / 9), c = i % 9;
-  for (let k = 0; k < 9; k++) {
-    const box = (r - r % 3 + Math.floor(k / 3)) * 9 + c - c % 3 + k % 3;
-    if (g[r * 9 + k] === d || g[k * 9 + c] === d || g[box] === d) return false;
-  }
-  return true;
-}
 
-function solve(g) {
-  const i = g.indexOf(".");          // find an empty cell
-  if (i === -1) return true;         // none left, solved
-  for (const d of "123456789") {
-    if (valid(g, i, d)) {
-      g[i] = d;                      // try a digit
-      if (solve(g)) return true;
-      g[i] = ".";                    // undo it (backtrack)
+  let correct = true;
+  let empty = false;
+
+  for (let i = 0; i < 81; i++) {
+
+    const cell = board.children[i];
+
+    // Keep empty cells white
+    if (cell.value === "") {
+      cell.style.background = "white";
+      empty = true;
+      correct = false;
+      continue;
+    }
+
+    // Check only filled cells
+    const wrong = cell.value !== solution[i];
+
+    if (wrong) {
+      cell.style.background = "#fca5a5"; // Red
+      correct = false;
+    } else {
+      cell.style.background = cell.disabled
+        ? "#cbd5e1"
+        : "#bbf7d0"; // Green
     }
   }
-  return false;
-}
 
-document.getElementById("solve").onclick = () => {
-  const g = puzzle.split("");
-  solve(g);
-  g.forEach((d, i) => {
-    board.children[i].value = d;
-    board.children[i].style.background = "";
-  });
+  document.getElementById("message").textContent =
+    correct
+      ? "Congratulations! Sudoku solved!"
+      : empty
+        ? "Some boxes are still empty!"
+        : "Some answers are incorrect!";
 };
-</script>
+
+    // STEP 5: Validate Sudoku moves
+
+    function valid(g, i, d) {
+
+      const r = Math.floor(i / 9);
+      const c = i % 9;
+
+      for (let k = 0; k < 9; k++) {
+
+        const box =
+          (r - r % 3 + Math.floor(k / 3)) * 9 +
+          c - c % 3 + k % 3;
+
+        if (
+          g[r * 9 + k] === d ||
+          g[k * 9 + c] === d ||
+          g[box] === d
+        ) {
+          return false;
+        }
+      }
+
+      return true;
+    }
+
+
+    // STEP 6: Solve using backtracking
+
+    function solve(g) {
+
+      const i = g.indexOf(".");
+
+      if (i === -1) return true;
+
+      for (const d of "123456789") {
+
+        if (valid(g, i, d)) {
+
+          g[i] = d;
+
+          if (solve(g)) return true;
+
+          g[i] = ".";
+        }
+      }
+
+      return false;
+    }
+
+
+    // STEP 7: Solve button
+
+    document.getElementById("solve").onclick = () => {
+
+      const g = puzzle.split("");
+
+      if (solve(g)) {
+
+        g.forEach((d, i) => {
+
+          board.children[i].value = d;
+
+          board.children[i].style.background =
+            board.children[i].disabled
+              ? "#cbd5e1"
+              : "#bbf7d0";
+        });
+
+        document.getElementById("message").textContent =
+          "Sudoku solved successfully!";
+
+        clearInterval(timer);
+      }
+    };
+
+
+    // STEP 8: Timer
+
+    let seconds = 0;
+
+    const timer = setInterval(() => {
+
+      seconds++;
+
+      const s = String(seconds % 60).padStart(2, "0");
+
+      document.getElementById("time").textContent =
+        Math.floor(seconds / 60) + ":" + s;
+
+    }, 1000);
+
+  </script>
+
 </body>
 </html>
