@@ -173,6 +173,7 @@ document.getElementById("check").onclick = () => {
       : empty
         ? "Some boxes are still empty!"
         : "Some answers are incorrect!";
+        if (correct) clearInterval(timer);
 };
 
     // STEP 5: Validate Sudoku moves
