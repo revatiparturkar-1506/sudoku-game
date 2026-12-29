@@ -90,6 +90,8 @@
 
   <button id="reset">Reset</button>
 
+  <button id="hint">AI Hint</button>
+
   <p id="message"></p>
 
 
@@ -278,6 +280,48 @@ document.getElementById("reset").onclick = () => {
   clearInterval(timer);
   seconds = 0;
   timer = setInterval(tick, 1000);
+};
+// STEP 10: AI hint
+let apiKey = "";
+
+document.getElementById("hint").onclick = async () => {
+  const msg = document.getElementById("message");
+  const g = [...board.children].map((c, i) =>
+    c.value === solution[i] ? c.value : ".");
+
+  const empty = g.map((v, i) => i).filter(i => g[i] === ".");
+  if (!empty.length) return;
+
+  // prefer a cell with only one possible digit
+  const i = empty.find(i =>
+    [..."123456789"].filter(d => valid(g, i, d)).length === 1) ?? empty[0];
+  const row = Math.floor(i / 9), col = i % 9;
+
+  apiKey = apiKey || prompt("Paste your Gemini API key");
+  if (!apiKey) return;
+  msg.textContent = "Thinking...";
+
+  const question = `Sudoku grid, row by row, dots are empty: ${g.join("")}.
+Explain in 2 short sentences why row ${row + 1}, column ${col + 1}
+is ${solution[i]}. Plain text.`;
+
+  try {
+    const res = await fetch(
+      "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
+        body: JSON.stringify({ contents: [{ parts: [{ text: question }] }] })
+      });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error.message);
+    msg.textContent = `Row ${row + 1}, column ${col + 1}: ` +
+      data.candidates[0].content.parts[0].text;
+    board.children[i].style.background = "#fde68a"; // yellow
+  } catch (err) {
+    apiKey = "";
+    msg.textContent = "Hint failed: " + err.message;
+  }
 };
 
   </script>
