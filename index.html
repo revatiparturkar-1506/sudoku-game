@@ -88,6 +88,8 @@
 
   <button id="solve">Solve</button>
 
+  <button id="reset">Reset</button>
+
   <p id="message"></p>
 
 
@@ -253,19 +255,30 @@ document.getElementById("check").onclick = () => {
 
 
     // STEP 8: Timer
+let seconds = 0;
+let timer = setInterval(tick, 1000);
 
-    let seconds = 0;
+function tick() {
+  seconds++;
+  const s = String(seconds % 60).padStart(2, "0");
+  document.getElementById("time").textContent =
+    Math.floor(seconds / 60) + ":" + s;
+}
 
-    const timer = setInterval(() => {
-
-      seconds++;
-
-      const s = String(seconds % 60).padStart(2, "0");
-
-      document.getElementById("time").textContent =
-        Math.floor(seconds / 60) + ":" + s;
-
-    }, 1000);
+// STEP 9: Reset button
+document.getElementById("reset").onclick = () => {
+  for (const cell of board.children) {
+    if (!cell.disabled) {
+      cell.value = "";
+      cell.style.background = "white";
+    }
+  }
+  document.getElementById("message").textContent = "";
+  document.getElementById("time").textContent = "0:00";
+  clearInterval(timer);
+  seconds = 0;
+  timer = setInterval(tick, 1000);
+};
 
   </script>
 
